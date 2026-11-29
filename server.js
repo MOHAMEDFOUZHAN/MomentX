@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { spawn } = require('child_process');
 
 const PORT = process.env.PORT || 3001;
 const PUBLIC_DIR = __dirname;
@@ -74,6 +75,56 @@ const server = http.createServer((req, res) => {
     pathname = decodeURIComponent(rawPathname);
   } catch (e) {
     pathname = rawPathname;
+  }
+
+  // Studio Background Removal API (extracted nadermx/backgroundremover Python engine)
+  if (pathname === '/api/remove-bg' && req.method === 'POST') {
+    const chunks = [];
+    let totalBytes = 0;
+    const MAX_BODY = 20 * 1024 * 1024;
+    let aborted = false;
+
+    req.on('data', (chunk) => {
+      totalBytes += chunk.length;
+      if (totalBytes > MAX_BODY) {
+        aborted = true;
+        res.writeHead(413, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'error', message: 'Image too large (max 20MB)' }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      if (aborted) return;
+      const bodyStr = Buffer.concat(chunks).toString('utf8');
+      const pyScript = path.join(__dirname, 'bg_remover_engine.py');
+      const py = spawn('python', [pyScript], { cwd: __dirname });
+
+      let out = '';
+      let errOut = '';
+      py.stdout.on('data', d => { out += d.toString(); });
+      py.stderr.on('data', d => { errOut += d.toString(); });
+      py.on('error', (err) => {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'error', message: err.message }));
+      });
+      py.on('close', (code) => {
+        try {
+          const parsed = JSON.parse(out.trim());
+          res.writeHead(parsed.status === 'ok' ? 200 : 400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(parsed));
+        } catch (e) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ status: 'error', message: errOut || 'Background removal failed' }));
+        }
+      });
+
+      py.stdin.write(bodyStr);
+      py.stdin.end();
+    });
+    return;
   }
 
   // Admin surfaces require the Flask server, which enforces authentication.

@@ -809,6 +809,29 @@ def reset_analytics():
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+@app.route('/api/remove-bg', methods=['POST'])
+def api_remove_bg():
+    """
+    Studio-grade background removal powered by the extracted nadermx/backgroundremover
+    engine (U^2-Net + PyMatting closed-form alpha matting).
+    """
+    try:
+        data = request.get_json(silent=True) or {}
+        img_data = data.get('image')
+        if not img_data or not isinstance(img_data, str):
+            return jsonify({'status': 'error', 'message': 'Missing image payload'}), 400
+        alpha_matting = bool(data.get('alpha_matting', True))
+        import bg_remover_engine
+        cutout_url = bg_remover_engine.remove_background_data_url(
+            img_data, alpha_matting=alpha_matting
+        )
+        return jsonify({'status': 'ok', 'image': cutout_url})
+    except ValueError as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 400
+    except Exception as e:
+        return jsonify({'status': 'error', 'message': str(e)}), 500
+
+
 # ---------------------------------------------------------------------------
 # Static Web Page Routes
 # ---------------------------------------------------------------------------

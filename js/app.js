@@ -1221,7 +1221,7 @@
           toggleBgBtn.disabled = true;
           if (toggleBgLbl) toggleBgLbl.textContent = 'Cutting out...';
           if (bgHint) {
-            bgHint.textContent = 'AI is isolating your portrait on-device...';
+            bgHint.textContent = 'Cutting out portrait with U²-Net Alpha Matting...';
             bgHint.style.display = 'block';
           }
           const cutoutUrl = await window.removePhotoBackground(capturedPhoto.dataUrl);
