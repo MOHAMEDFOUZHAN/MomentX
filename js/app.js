@@ -22,6 +22,15 @@
   let initialOffsetX = 0;
   let initialOffsetY = 0;
 
+  // Studio Editor & Scratch Card state
+  let activeFilterId = 'none';
+  let placedStickers = [];
+  let selectedStickerId = null;
+  let bgRemoved = false;
+  let activeBackdropId = 'estate';
+  let revealedFortuneQuote = '';
+  let scratchController = null;
+
   // Analytics Tracker (logs events to Python/Node backend)
   function trackEvent(eventType) {
     try {
@@ -307,6 +316,143 @@
     }
   }
 
+  // Helper to build share caption (automatically includes scratched fortune quote if revealed)
+  function getDynamicShareText() {
+    const baseText = activeCampaign.suggestedShareText || '';
+    const tags = (activeCampaign.defaultHashtags || []).join(' ');
+    if (revealedFortuneQuote) {
+      return `"${revealedFortuneQuote}"\n\n${baseText}\n\n${tags}`.trim();
+    }
+    return `${baseText}\n\n${tags}`.trim();
+  }
+
+  function updateCaptionPreviewWithFortune() {
+    const captionPreview = document.getElementById('caption-text-preview');
+    if (captionPreview) {
+      captionPreview.textContent = getDynamicShareText();
+    }
+  }
+
+  // Render Studio Filter Swatches
+  function renderStudioFilters() {
+    const container = document.getElementById('filter-swatch-list');
+    if (!container || !window.MPOSE_FILTERS) return;
+    container.innerHTML = window.MPOSE_FILTERS.map(f => `
+      <button type="button" class="filter-swatch ${f.id === activeFilterId ? 'active' : ''}" data-filter-id="${f.id}">
+        <span class="filter-swatch__dot" style="background: ${f.swatch};"></span>
+        <span class="filter-swatch__label">${f.label}</span>
+      </button>
+    `).join('');
+  }
+
+  // Render Studio Props
+  function renderStudioProps() {
+    const container = document.getElementById('prop-picker-list');
+    if (!container || !window.MPOSE_PROPS) return;
+    container.innerHTML = window.MPOSE_PROPS.map(p => `
+      <button type="button" class="prop-item" data-prop-id="${p.id}" title="Add ${p.label}">
+        <img src="${p.src}" alt="${p.label}" />
+        <span>${p.label}</span>
+      </button>
+    `).join('');
+  }
+
+  // Render Backdrop Swatches for BG Removal
+  function renderBackdropSwatches() {
+    const container = document.getElementById('backdrop-swatch-list');
+    if (!container || !window.MPOSE_BACKDROPS) return;
+    container.innerHTML = window.MPOSE_BACKDROPS.map(b => `
+      <button type="button" class="backdrop-dot ${b.id === activeBackdropId ? 'active' : ''}" data-backdrop-id="${b.id}" style="background: ${b.css};" title="${b.label}"></button>
+    `).join('');
+  }
+
+  function applyStageBackdrop() {
+    if (!adjusterStage) return;
+    if (bgRemoved && window.MPOSE_BACKDROPS) {
+      const bd = window.MPOSE_BACKDROPS.find(b => b.id === activeBackdropId);
+      adjusterStage.style.background = bd ? bd.css : '#1b4332';
+    } else {
+      adjusterStage.style.background = '';
+    }
+  }
+
+  function applyLiveFilterToAdjuster() {
+    if (!adjusterImg || !window.MPOSE_FILTERS) return;
+    const fObj = window.MPOSE_FILTERS.find(f => f.id === activeFilterId);
+    adjusterImg.style.filter = (fObj && fObj.css) ? fObj.css : 'none';
+  }
+
+  // Render Placed Stickers inside #adjuster-sticker-layer
+  function renderPlacedStickers() {
+    const layer = document.getElementById('adjuster-sticker-layer');
+    const controls = document.getElementById('sticker-controls');
+    if (!layer) return;
+
+    layer.innerHTML = '';
+    placedStickers.forEach(st => {
+      const el = document.createElement('div');
+      el.className = 'placed-sticker' + (st.id === selectedStickerId ? ' selected' : '');
+      el.dataset.stickerId = st.id;
+      el.style.left = `${st.xPct}%`;
+      el.style.top = `${st.yPct}%`;
+      el.style.width = `${28 * st.scale}%`;
+      el.style.transform = `translate(-50%, -50%) rotate(${st.rotation}deg)`;
+      el.innerHTML = `<img src="${st.src}" alt="" />`;
+
+      // Dragging per sticker
+      let stDragging = false;
+      let startX = 0, startY = 0, initXPct = st.xPct, initYPct = st.yPct;
+
+      const onStart = (cx, cy, e) => {
+        if (e) e.stopPropagation();
+        selectedStickerId = st.id;
+        document.querySelectorAll('.placed-sticker').forEach(node => {
+          node.classList.toggle('selected', node.dataset.stickerId === st.id);
+        });
+        if (controls) controls.style.display = 'flex';
+        stDragging = true;
+        startX = cx;
+        startY = cy;
+        initXPct = st.xPct;
+        initYPct = st.yPct;
+      };
+
+      const onMove = (cx, cy) => {
+        if (!stDragging) return;
+        const rect = layer.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        st.xPct = Math.max(5, Math.min(95, initXPct + ((cx - startX) / rect.width) * 100));
+        st.yPct = Math.max(5, Math.min(95, initYPct + ((cy - startY) / rect.height) * 100));
+        el.style.left = `${st.xPct}%`;
+        el.style.top = `${st.yPct}%`;
+      };
+
+      const onEnd = () => { stDragging = false; };
+
+      el.addEventListener('mousedown', (e) => { e.preventDefault(); onStart(e.clientX, e.clientY, e); });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          onStart(e.touches[0].clientX, e.touches[0].clientY, e);
+        }
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (stDragging && e.touches.length === 1) {
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+
+      layer.appendChild(el);
+    });
+
+    if (controls) {
+      controls.style.display = selectedStickerId && placedStickers.some(s => s.id === selectedStickerId) ? 'flex' : 'none';
+    }
+  }
+
   // Proceed to Adjuster with captured photo
   function setupAdjuster(photo) {
     trackEvent('photo_snap');
@@ -317,10 +463,32 @@
     adjustOffsetY = 0;
     adjustMirrored = photo.mirrored || false;
 
+    // Reset Studio Editor state for fresh photo
+    activeFilterId = 'none';
+    placedStickers = [];
+    selectedStickerId = null;
+    bgRemoved = false;
+    activeBackdropId = 'estate';
+
+    const toggleBgBtn = document.getElementById('btn-toggle-bg');
+    const toggleBgLbl = document.getElementById('btn-toggle-bg-label');
+    const backdropPicker = document.getElementById('bg-backdrop-picker');
+    const bgHint = document.getElementById('bg-status-hint');
+    if (toggleBgBtn) toggleBgBtn.classList.remove('is-active');
+    if (toggleBgLbl) toggleBgLbl.textContent = 'Remove BG';
+    if (backdropPicker) backdropPicker.style.display = 'none';
+    if (bgHint) bgHint.style.display = 'none';
+
     if (zoomSlider) zoomSlider.value = '1.0';
     if (zoomValText) zoomValText.textContent = '1.0x';
 
     adjusterImg.src = photo.dataUrl;
+    applyLiveFilterToAdjuster();
+    applyStageBackdrop();
+    renderStudioFilters();
+    renderStudioProps();
+    renderBackdropSwatches();
+    renderPlacedStickers();
     updateAdjusterTransform();
     setStep('adjust');
   }
@@ -330,6 +498,29 @@
     if (!adjusterImg) return;
     const mirrorScale = adjustMirrored ? -1 : 1;
     adjusterImg.style.transform = `translate(${adjustOffsetX}px, ${adjustOffsetY}px) scale(${adjustScale * mirrorScale}, ${adjustScale})`;
+  }
+
+  // Initialize / Reset Golden Scratch Card on Preview Screen
+  function setupPreviewScratchCard() {
+    const canvas = document.getElementById('scratch-card-canvas');
+    const quoteEl = document.getElementById('scratch-quote-text');
+    const statusBadge = document.getElementById('scratch-status-badge');
+    if (!canvas || !window.initScratchCard) return;
+
+    revealedFortuneQuote = '';
+    if (statusBadge) statusBadge.textContent = 'Scratch to reveal';
+
+    // Wait a tick for screen-preview layout to compute dimensions
+    requestAnimationFrame(() => {
+      scratchController = window.initScratchCard(canvas, {
+        textEl: quoteEl,
+        onReveal: (quote) => {
+          revealedFortuneQuote = quote;
+          if (statusBadge) statusBadge.textContent = 'Fortune unlocked!';
+          updateCaptionPreviewWithFortune();
+        }
+      });
+    });
   }
 
   // Generate Final 1080x1350 High-Res Composite
@@ -353,12 +544,17 @@
         scale: adjustScale,
         offsetX: adjustOffsetX * scaleFactorX,
         offsetY: adjustOffsetY * scaleFactorY,
-        mirrored: adjustMirrored
+        mirrored: adjustMirrored,
+        filterId: activeFilterId,
+        bgRemoved: bgRemoved,
+        backdropId: activeBackdropId,
+        stickers: placedStickers
       };
 
       compositeResult = await composeBrandedCanvas(adjustedPhoto, activeCampaign);
       finalCompositeImg.src = compositeResult.dataUrl;
       setStep('preview');
+      setupPreviewScratchCard();
     } catch (err) {
       console.error('Compositing error:', err);
       alert('Failed to compose photo: ' + err.message);
@@ -435,7 +631,7 @@
     if (!compositeResult || !navigator.share) return false;
 
     const shareTitle = activeCampaign.campaignTitle || "m'POSE";
-    const shareText = `${activeCampaign.suggestedShareText}\n\n${(activeCampaign.defaultHashtags || []).join(' ')}`;
+    const shareText = getDynamicShareText();
 
     // 1. Try sharing with the high-res 1080x1350 JPEG file
     if (compositeResult.blob) {
@@ -766,7 +962,7 @@
     const copyCaptionBtn = document.getElementById('btn-copy-caption');
     if (copyCaptionBtn) {
       copyCaptionBtn.addEventListener('click', () => {
-        const caption = `${activeCampaign.suggestedShareText}\n\n${activeCampaign.defaultHashtags.join(' ')}`;
+        const caption = getDynamicShareText();
         navigator.clipboard.writeText(caption).then(() => {
           copyCaptionBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="20 6 9 17 4 12"/></svg> <span>Copied!</span>';
           setTimeout(() => {
@@ -818,7 +1014,7 @@
       waBtn.addEventListener('click', (e) => {
         e.preventDefault();
         downloadPhoto({ silent: true });
-        const caption = `${activeCampaign.suggestedShareText}\n\n${(activeCampaign.defaultHashtags || []).join(' ')}`;
+        const caption = getDynamicShareText();
         navigator.clipboard?.writeText(caption);
         showShareStatus('✓ Photo saved! Opening WhatsApp...');
         const waUrl = `whatsapp://send?text=${encodeURIComponent(caption)}`;
@@ -835,7 +1031,7 @@
       igBtn.addEventListener('click', (e) => {
         e.preventDefault();
         downloadPhoto({ silent: true });
-        const caption = `${activeCampaign.suggestedShareText}\n\n${(activeCampaign.defaultHashtags || []).join(' ')}`;
+        const caption = getDynamicShareText();
         navigator.clipboard?.writeText(caption);
         showShareStatus('✓ Caption copied & Photo saved! Opening Instagram...');
         window.location.href = 'instagram://app';
@@ -851,7 +1047,7 @@
       tgBtn.addEventListener('click', (e) => {
         e.preventDefault();
         downloadPhoto({ silent: true });
-        const caption = `${activeCampaign.suggestedShareText}\n\n${(activeCampaign.defaultHashtags || []).join(' ')}`;
+        const caption = getDynamicShareText();
         navigator.clipboard?.writeText(caption);
         showShareStatus('✓ Photo saved! Opening Telegram...');
         window.location.href = `tg://msg?text=${encodeURIComponent(caption)}`;
@@ -867,7 +1063,7 @@
       smsBtn.addEventListener('click', (e) => {
         e.preventDefault();
         downloadPhoto({ silent: true });
-        const text = `${activeCampaign.suggestedShareText} ${(activeCampaign.defaultHashtags || []).join(' ')}`;
+        const text = getDynamicShareText();
         showShareStatus('✓ Photo saved! Opening Messages...');
         window.location.href = `sms:?&body=${encodeURIComponent(text)}`;
       });
@@ -879,7 +1075,7 @@
       twBtn.addEventListener('click', (e) => {
         e.preventDefault();
         downloadPhoto({ silent: true });
-        const text = `${activeCampaign.suggestedShareText}\n\n${(activeCampaign.defaultHashtags || []).join(' ')}`;
+        const text = getDynamicShareText();
         showShareStatus('✓ Opening X / Twitter...');
         window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
       });
@@ -906,6 +1102,184 @@
 
     // Initialize Draggable Adjuster
     setupDraggableAdjuster();
+
+    // Studio Editor: Tab Switching
+    document.querySelectorAll('[data-studio-tab]').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        const target = tabBtn.dataset.studioTab;
+        document.querySelectorAll('[data-studio-tab]').forEach(b => {
+          b.classList.toggle('active', b === tabBtn);
+          b.setAttribute('aria-selected', b === tabBtn ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-studio-pane]').forEach(pane => {
+          pane.classList.toggle('active', pane.dataset.studioPane === target);
+        });
+      });
+    });
+
+    // Studio Editor: Filter Swatch Selection
+    const filterListEl = document.getElementById('filter-swatch-list');
+    if (filterListEl) {
+      filterListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter-id]');
+        if (!btn) return;
+        activeFilterId = btn.dataset.filterId;
+        renderStudioFilters();
+        applyLiveFilterToAdjuster();
+      });
+    }
+
+    // Studio Editor: Add Prop / Sticker
+    const propListEl = document.getElementById('prop-picker-list');
+    if (propListEl) {
+      propListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-prop-id]');
+        if (!btn || !window.MPOSE_PROPS) return;
+        const propDef = window.MPOSE_PROPS.find(p => p.id === btn.dataset.propId);
+        if (!propDef) return;
+        const newId = 'st_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        placedStickers.push({
+          id: newId,
+          src: propDef.src,
+          xPct: 50 + (Math.random() * 10 - 5),
+          yPct: 40 + (Math.random() * 10 - 5),
+          scale: 1.0,
+          rotation: 0
+        });
+        selectedStickerId = newId;
+        renderPlacedStickers();
+      });
+    }
+
+    // Studio Editor: Selected Sticker Controls
+    const btnSmaller = document.getElementById('btn-sticker-smaller');
+    const btnBigger = document.getElementById('btn-sticker-bigger');
+    const btnRotate = document.getElementById('btn-sticker-rotate');
+    const btnDelete = document.getElementById('btn-sticker-delete');
+
+    if (btnSmaller) {
+      btnSmaller.addEventListener('click', () => {
+        const st = placedStickers.find(s => s.id === selectedStickerId);
+        if (st) { st.scale = Math.max(0.4, +(st.scale - 0.15).toFixed(2)); renderPlacedStickers(); }
+      });
+    }
+    if (btnBigger) {
+      btnBigger.addEventListener('click', () => {
+        const st = placedStickers.find(s => s.id === selectedStickerId);
+        if (st) { st.scale = Math.min(2.6, +(st.scale + 0.15).toFixed(2)); renderPlacedStickers(); }
+      });
+    }
+    if (btnRotate) {
+      btnRotate.addEventListener('click', () => {
+        const st = placedStickers.find(s => s.id === selectedStickerId);
+        if (st) { st.rotation = (st.rotation + 15) % 360; renderPlacedStickers(); }
+      });
+    }
+    if (btnDelete) {
+      btnDelete.addEventListener('click', () => {
+        placedStickers = placedStickers.filter(s => s.id !== selectedStickerId);
+        selectedStickerId = null;
+        renderPlacedStickers();
+      });
+    }
+
+    // Studio Editor: AI Background Removal Toggle
+    const toggleBgBtn = document.getElementById('btn-toggle-bg');
+    const toggleBgLbl = document.getElementById('btn-toggle-bg-label');
+    const backdropPicker = document.getElementById('bg-backdrop-picker');
+    const bgHint = document.getElementById('bg-status-hint');
+
+    if (toggleBgBtn) {
+      toggleBgBtn.addEventListener('click', async () => {
+        if (!capturedPhoto) return;
+        if (bgRemoved) {
+          bgRemoved = false;
+          toggleBgBtn.classList.remove('is-active');
+          if (toggleBgLbl) toggleBgLbl.textContent = 'Remove BG';
+          if (backdropPicker) backdropPicker.style.display = 'none';
+          if (bgHint) bgHint.style.display = 'none';
+          adjusterImg.src = capturedPhoto.dataUrl;
+          applyStageBackdrop();
+          return;
+        }
+
+        // Turn ON Background Removal
+        if (capturedPhoto.bgRemovedDataUrl) {
+          bgRemoved = true;
+          toggleBgBtn.classList.add('is-active');
+          if (toggleBgLbl) toggleBgLbl.textContent = 'BG Removed ✓';
+          if (backdropPicker) backdropPicker.style.display = 'flex';
+          adjusterImg.src = capturedPhoto.bgRemovedDataUrl;
+          applyStageBackdrop();
+          return;
+        }
+
+        if (typeof window.removePhotoBackground !== 'function') return;
+        try {
+          toggleBgBtn.disabled = true;
+          if (toggleBgLbl) toggleBgLbl.textContent = 'Cutting out...';
+          if (bgHint) {
+            bgHint.textContent = 'AI is isolating your portrait on-device...';
+            bgHint.style.display = 'block';
+          }
+          const cutoutUrl = await window.removePhotoBackground(capturedPhoto.dataUrl);
+          capturedPhoto.bgRemovedDataUrl = cutoutUrl;
+          bgRemoved = true;
+          toggleBgBtn.classList.add('is-active');
+          if (toggleBgLbl) toggleBgLbl.textContent = 'BG Removed ✓';
+          if (backdropPicker) backdropPicker.style.display = 'flex';
+          if (bgHint) bgHint.style.display = 'none';
+          adjusterImg.src = cutoutUrl;
+          applyStageBackdrop();
+        } catch (err) {
+          console.warn('BG removal error:', err);
+          if (toggleBgLbl) toggleBgLbl.textContent = 'Remove BG';
+          if (bgHint) {
+            bgHint.textContent = 'Could not remove background on this device.';
+            bgHint.style.display = 'block';
+            setTimeout(() => { if (bgHint) bgHint.style.display = 'none'; }, 3500);
+          }
+        } finally {
+          toggleBgBtn.disabled = false;
+        }
+      });
+    }
+
+    // Studio Editor: Backdrop Swatch Selection
+    const backdropSwatchesEl = document.getElementById('backdrop-swatch-list');
+    if (backdropSwatchesEl) {
+      backdropSwatchesEl.addEventListener('click', (e) => {
+        const dot = e.target.closest('[data-backdrop-id]');
+        if (!dot) return;
+        activeBackdropId = dot.dataset.backdropId;
+        renderBackdropSwatches();
+        applyStageBackdrop();
+      });
+    }
+
+    // Scratch Card: Share Fortune + Photo & New Fortune buttons
+    const btnShareFortune = document.getElementById('btn-share-fortune');
+    if (btnShareFortune) {
+      btnShareFortune.addEventListener('click', () => {
+        if (scratchController && !scratchController.isRevealed()) {
+          scratchController.reveal();
+        }
+        updateCaptionPreviewWithFortune();
+        handleShare();
+      });
+    }
+
+    const btnNewScratch = document.getElementById('btn-new-scratch');
+    if (btnNewScratch) {
+      btnNewScratch.addEventListener('click', () => {
+        if (scratchController) {
+          revealedFortuneQuote = '';
+          const statusBadge = document.getElementById('scratch-status-badge');
+          if (statusBadge) statusBadge.textContent = 'Scratch to reveal';
+          scratchController.reset();
+        }
+      });
+    }
 
     // Secret Admin Access via Brand Crest (Tap 5 times rapidly)
     let crestClicks = 0;

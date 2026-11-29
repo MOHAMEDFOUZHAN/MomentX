@@ -74,19 +74,51 @@ async function composeBrandedCanvas(capturedPhoto, campaign) {
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  // LAYER 0: Dark base background (fills transparent parts of frame PNG)
+  // LAYER 0: Base background (fills transparent parts of frame PNG or BG-removed portrait)
   ctx.fillStyle = campaign.theme.darkBg || '#081c15';
   ctx.fillRect(0, 0, width, height);
 
+  if (capturedPhoto && capturedPhoto.bgRemoved && capturedPhoto.backdropId && window.MPOSE_BACKDROPS) {
+    const bd = window.MPOSE_BACKDROPS.find(b => b.id === capturedPhoto.backdropId);
+    if (bd && bd.colors && bd.colors.length >= 2) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, pw, ph);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(x, y, x + pw, y + ph);
+      bd.colors.forEach((c, idx) => {
+        grad.addColorStop(idx / (bd.colors.length - 1), c);
+      });
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, pw, ph);
+      ctx.restore();
+    }
+  }
+
+  // Resolve CSS filter string if any
+  let activeFilterCss = 'none';
+  if (capturedPhoto && capturedPhoto.filterId && window.MPOSE_FILTERS) {
+    const fObj = window.MPOSE_FILTERS.find(f => f.id === capturedPhoto.filterId);
+    if (fObj && fObj.css) activeFilterCss = fObj.css;
+  }
+
   // LAYER 1: Customer photo clipped to the open area of the frame
-  if (capturedPhoto && capturedPhoto.dataUrl) {
-    const photoImg = await loadImage(capturedPhoto.dataUrl);
+  const activePhotoSrc = (capturedPhoto && capturedPhoto.bgRemoved && capturedPhoto.bgRemovedDataUrl)
+    ? capturedPhoto.bgRemovedDataUrl
+    : (capturedPhoto && capturedPhoto.dataUrl);
+
+  if (activePhotoSrc) {
+    const photoImg = await loadImage(activePhotoSrc);
 
     ctx.save();
     // Clip to the photo window — no rounded radius since the frame PNG handles edges
     ctx.beginPath();
     ctx.rect(x, y, pw, ph);
     ctx.clip();
+
+    if (activeFilterCss !== 'none' && 'filter' in ctx) {
+      ctx.filter = activeFilterCss;
+    }
 
     const imgW = photoImg.naturalWidth  || photoImg.width;
     const imgH = photoImg.naturalHeight || photoImg.height;
@@ -117,6 +149,31 @@ async function composeBrandedCanvas(capturedPhoto, campaign) {
       ctx.restore();
     } else {
       ctx.drawImage(photoImg, dx, dy, dw, dh);
+    }
+
+    ctx.filter = 'none';
+
+    // LAYER 1.5: Interactive Props & Stickers (drawn inside photo window before frame overlay)
+    if (capturedPhoto && Array.isArray(capturedPhoto.stickers) && capturedPhoto.stickers.length > 0) {
+      for (const st of capturedPhoto.stickers) {
+        try {
+          const stImg = await loadImage(st.src);
+          const cx = x + (st.xPct / 100) * pw;
+          const cy = y + (st.yPct / 100) * ph;
+          const baseSize = pw * 0.28 * (st.scale || 1);
+          const stAspect = (stImg.naturalWidth || 100) / (stImg.naturalHeight || 100);
+          const sw = baseSize;
+          const sh = baseSize / stAspect;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(((st.rotation || 0) * Math.PI) / 180);
+          ctx.drawImage(stImg, -sw / 2, -sh / 2, sw, sh);
+          ctx.restore();
+        } catch (e) {
+          console.warn('Could not draw sticker:', e);
+        }
+      }
     }
 
     ctx.restore();

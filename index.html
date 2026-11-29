@@ -205,6 +205,7 @@
         <div id="adjuster-frame-wrapper" class="stage-frame">
           <div id="adjuster-stage" class="stage">
             <img id="adjuster-img" alt="Your photo, awaiting adjustment" />
+            <div id="adjuster-sticker-layer" class="sticker-layer"></div>
           </div>
           <img id="adjuster-frame-overlay-img" src="frames/frame_rose-garden.png" class="stage-overlay" alt="" />
         </div>
@@ -212,27 +213,78 @@
 
       <div class="rail-head">
         <span class="label">Switch frame</span>
-        <span id="adjust-frame-label" class="counter">Nilgiris Valley</span>
+        <span id="adjust-frame-label" class="counter">Rose Garden Blush</span>
       </div>
       <div id="adjust-frame-bar" class="adjuster-frame-bar">
         <!-- Rendered by js/app.js -->
       </div>
 
-      <div class="panel">
-        <div class="panel__row">
-          <span class="label">Zoom</span>
-          <span id="zoom-val-text" class="value">1.0x</span>
+      <!-- Studio Editor Panel with Tabs -->
+      <div class="panel studio-panel">
+        <div class="studio-tabs" role="tablist">
+          <button type="button" class="studio-tab active" data-studio-tab="move" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span>Move &amp; BG</span>
+          </button>
+          <button type="button" class="studio-tab" data-studio-tab="filters" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20V2z"/></svg>
+            <span>Filters</span>
+          </button>
+          <button type="button" class="studio-tab" data-studio-tab="props" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <span>Props</span>
+          </button>
         </div>
-        <input type="range" id="zoom-slider" min="0.7" max="2.5" step="0.05" value="1.0" />
-        <div class="panel__row panel__row--buttons">
-          <button id="btn-mirror-photo" class="btn btn-secondary btn-sm">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-            <span>Mirror</span>
-          </button>
-          <button id="btn-retake-photo" class="btn btn-secondary btn-sm">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-            <span>Retake</span>
-          </button>
+
+        <!-- Tab 1: Move, Zoom & AI Background Removal -->
+        <div class="studio-tab-pane active" data-studio-pane="move">
+          <div class="panel__row">
+            <span class="label">Zoom</span>
+            <span id="zoom-val-text" class="value">1.0x</span>
+          </div>
+          <input type="range" id="zoom-slider" min="0.7" max="2.5" step="0.05" value="1.0" />
+          <div class="panel__row panel__row--buttons">
+            <button id="btn-mirror-photo" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span>Mirror</span>
+            </button>
+            <button id="btn-toggle-bg" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+              <span id="btn-toggle-bg-label">Remove BG</span>
+            </button>
+            <button id="btn-retake-photo" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Retake</span>
+            </button>
+          </div>
+          <div id="bg-backdrop-picker" class="backdrop-picker" style="display: none;">
+            <span class="label" style="font-size: 0.68rem;">Backdrop:</span>
+            <div id="backdrop-swatch-list" class="backdrop-swatches"></div>
+          </div>
+          <div id="bg-status-hint" class="bg-status-hint" style="display: none;"></div>
+        </div>
+
+        <!-- Tab 2: Photo Filters & Color Effects -->
+        <div class="studio-tab-pane" data-studio-pane="filters">
+          <div id="filter-swatch-list" class="filter-strip">
+            <!-- Rendered by js/app.js -->
+          </div>
+        </div>
+
+        <!-- Tab 3: Interactive Props & Stickers -->
+        <div class="studio-tab-pane" data-studio-pane="props">
+          <div id="prop-picker-list" class="prop-strip">
+            <!-- Rendered by js/app.js -->
+          </div>
+          <div id="sticker-controls" class="sticker-controls" style="display: none;">
+            <span class="label" style="font-size: 0.68rem;">Selected prop</span>
+            <div class="sticker-ctrl-btns">
+              <button type="button" id="btn-sticker-smaller" class="btn btn-secondary btn-sm" title="Smaller">−</button>
+              <button type="button" id="btn-sticker-bigger" class="btn btn-secondary btn-sm" title="Bigger">+</button>
+              <button type="button" id="btn-sticker-rotate" class="btn btn-secondary btn-sm" title="Rotate">↻</button>
+              <button type="button" id="btn-sticker-delete" class="btn btn-secondary btn-sm" style="color: #a33b32;" title="Remove prop">Remove</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -267,6 +319,31 @@
       <div class="composite">
         <img id="final-composite-img" alt="Your framed photo" />
       </div>
+
+      <!-- Interactive Golden Souvenir Scratch Card -->
+      <section id="scratch-card-section" class="scratch-section" aria-label="Nilgiris Fortune Scratch Card">
+        <div class="rail-head" style="margin-bottom: 0.4rem;">
+          <span class="label">Souvenir Fortune Card</span>
+          <span class="counter" id="scratch-status-badge">Scratch to reveal</span>
+        </div>
+        <div id="scratch-card-box" class="scratch-card">
+          <div class="scratch-card__underlay">
+            <span class="scratch-card__tag">Your Nilgiris Fortune</span>
+            <p id="scratch-quote-text" class="scratch-card__quote"></p>
+          </div>
+          <canvas id="scratch-card-canvas" class="scratch-card__foil"></canvas>
+        </div>
+        <div class="scratch-actions">
+          <button type="button" id="btn-share-fortune" class="btn btn-secondary btn-sm" style="flex: 1;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share Fortune &amp; Photo</span>
+          </button>
+          <button type="button" id="btn-new-scratch" class="btn btn-ghost btn-sm" title="Try a new quote">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+      </section>
 
       <div>
         <div class="rail-head" style="margin-bottom: 0.35rem;">
@@ -417,6 +494,9 @@
 
   <script src="js/qrcode.min.js"></script>
   <script src="js/campaigns.js"></script>
+  <script src="js/filters-props.js"></script>
+  <script src="js/bg-remover.js"></script>
+  <script src="js/scratch-card.js"></script>
   <script src="js/canvas-composer.js"></script>
   <script src="js/camera.js"></script>
   <script src="js/app.js"></script>
