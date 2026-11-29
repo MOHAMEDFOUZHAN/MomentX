@@ -52,6 +52,7 @@
   const screenAdjust = document.getElementById('screen-adjust');
   const screenCompositing = document.getElementById('screen-compositing');
   const screenPreview = document.getElementById('screen-preview');
+  const screenScratch = document.getElementById('screen-scratch');
 
   const cameraVideo = document.getElementById('camera-video');
   const cameraFrameOverlayImg = document.getElementById('camera-frame-overlay-img');
@@ -78,7 +79,7 @@
   // Screen Switcher
   function setStep(step) {
     currentStep = step;
-    const screens = [screenPortal, screenLanding, screenCamera, screenAdjust, screenCompositing, screenPreview];
+    const screens = [screenPortal, screenLanding, screenCamera, screenAdjust, screenCompositing, screenPreview, screenScratch];
     screens.forEach(s => {
       if (s) s.classList.remove('active');
     });
@@ -89,7 +90,8 @@
       'camera': screenCamera,
       'adjust': screenAdjust,
       'compositing': screenCompositing,
-      'preview': screenPreview
+      'preview': screenPreview,
+      'scratch': screenScratch
     }[step];
 
     if (target) {
@@ -1257,15 +1259,201 @@
       });
     }
 
-    // Scratch Card: Share Fortune + Photo & New Fortune buttons
+    // Scratch Card helpers for Standalone + Receiver + Preview modes
+    let standaloneController = null;
+    let scratchReturnStep = 'portal';
+
+    function showScratchLinkStatus(msg) {
+      const el = document.getElementById('scratch-link-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    async function buildScratchCardShareUrl(quoteText, senderName) {
+      const origin = await resolveMobileOrigin();
+      const token = window.encodeScratchCardPayload ? window.encodeScratchCardPayload(quoteText, senderName) : '';
+      return token ? `${origin}/?sc=${encodeURIComponent(token)}` : origin;
+    }
+
+    function openScratchScreen(mode = 'sender', payload = null, returnTo = 'portal') {
+      scratchReturnStep = returnTo;
+      setStep('scratch');
+
+      const topBackBtn = document.getElementById('btn-scratch-back');
+      const eyebrowEl = document.getElementById('standalone-scratch-eyebrow');
+      const titleEl = document.getElementById('standalone-scratch-title');
+      const subEl = document.getElementById('standalone-scratch-sub');
+      const tagEl = document.getElementById('standalone-scratch-tag');
+      const quoteEl = document.getElementById('standalone-scratch-quote');
+      const canvasEl = document.getElementById('standalone-scratch-canvas');
+      const senderControls = document.getElementById('scratch-sender-controls');
+      const receiverControls = document.getElementById('scratch-receiver-controls');
+      const receiverMakeOwn = document.getElementById('btn-receiver-make-own');
+      const receiverHint = document.getElementById('receiver-reveal-hint');
+
+      if (mode === 'receiver' && payload && payload.quote) {
+        // Receiver-only experience: hide back button and photo frames clutter
+        if (topBackBtn) topBackBtn.style.visibility = 'hidden';
+        if (senderControls) senderControls.style.display = 'none';
+        if (receiverControls) receiverControls.style.display = 'block';
+        if (receiverMakeOwn) receiverMakeOwn.style.display = 'none';
+
+        const who = payload.from ? payload.from : 'A friend';
+        if (eyebrowEl) eyebrowEl.innerHTML = '<span class="dot"></span> Secret Scratch Card For You';
+        if (titleEl) titleEl.textContent = `${who} thought of you!`;
+        if (subEl) subEl.textContent = 'Rub the golden foil below with your finger to see why they sent you this card.';
+        if (tagEl) tagEl.textContent = payload.from ? `From ${payload.from}` : 'Sent To You';
+        if (receiverHint) receiverHint.style.display = 'block';
+
+        requestAnimationFrame(() => {
+          if (window.initScratchCard && canvasEl) {
+            standaloneController = window.initScratchCard(canvasEl, {
+              fixedQuote: payload.quote,
+              textEl: quoteEl,
+              foilTitle: 'SCRATCH TO SEE WHY',
+              foilSub: `${who} sent you this secret card`,
+              onReveal: () => {
+                if (receiverHint) receiverHint.style.display = 'none';
+                if (receiverMakeOwn) receiverMakeOwn.style.display = 'inline-flex';
+              }
+            });
+          }
+        });
+      } else {
+        // Sender experience (works standalone with ZERO photos!)
+        if (topBackBtn) topBackBtn.style.visibility = 'visible';
+        if (senderControls) senderControls.style.display = 'block';
+        if (receiverControls) receiverControls.style.display = 'none';
+
+        if (eyebrowEl) eyebrowEl.innerHTML = '<span class="dot"></span> Secret Friend Card';
+        if (titleEl) titleEl.textContent = 'Scratch & send to a friend';
+        if (subEl) subEl.textContent = 'Rub the gold foil to reveal a funny prompt, then send the scratch card link to that exact friend!';
+        if (tagEl) tagEl.textContent = 'Send This Card To A Friend';
+
+        const preloadedQuote = payload && payload.quote ? payload.quote : null;
+        requestAnimationFrame(() => {
+          if (window.initScratchCard && canvasEl) {
+            standaloneController = window.initScratchCard(canvasEl, {
+              fixedQuote: preloadedQuote,
+              textEl: quoteEl,
+              foilTitle: 'SCRATCH WITH YOUR FINGER',
+              foilSub: 'Reveal your friend challenge card',
+              onReveal: (q) => {
+                revealedFortuneQuote = q;
+              }
+            });
+            if (preloadedQuote) {
+              standaloneController.reveal();
+              revealedFortuneQuote = preloadedQuote;
+            }
+          }
+        });
+      }
+    }
+
+    // Wire Portal & Landing entry buttons for Standalone Scratch Card (No Photo Required!)
+    const btnOpenScratchPortal = document.getElementById('btn-open-scratch-portal');
+    if (btnOpenScratchPortal) {
+      btnOpenScratchPortal.addEventListener('click', () => openScratchScreen('sender', null, 'portal'));
+    }
+    const btnOpenScratchLanding = document.getElementById('btn-open-scratch-landing');
+    if (btnOpenScratchLanding) {
+      btnOpenScratchLanding.addEventListener('click', () => openScratchScreen('sender', null, 'landing'));
+    }
+
+    // Standalone Scratch Screen Navigation & Actions
+    const btnScratchBack = document.getElementById('btn-scratch-back');
+    if (btnScratchBack) {
+      btnScratchBack.addEventListener('click', () => setStep(scratchReturnStep || 'portal'));
+    }
+
+    const btnStandaloneNew = document.getElementById('btn-standalone-new-card');
+    if (btnStandaloneNew) {
+      btnStandaloneNew.addEventListener('click', () => {
+        if (standaloneController) {
+          standaloneController.reset();
+        }
+      });
+    }
+
+    async function sendStandaloneCard(via) {
+      if (!standaloneController) return;
+      if (!standaloneController.isRevealed()) {
+        standaloneController.reveal();
+      }
+      const quote = standaloneController.getQuote();
+      const senderInput = document.getElementById('scratch-sender-name');
+      const senderName = senderInput ? senderInput.value.trim() : '';
+      const shareUrl = await buildScratchCardShareUrl(quote, senderName);
+      const teaserMsg = senderName
+        ? `${senderName} scratched a secret m'POSE card and immediately thought of YOU! Scratch it here to see why: ${shareUrl}`
+        : `I scratched a secret m'POSE card and immediately thought of YOU! Scratch it here to see why: ${shareUrl}`;
+
+      if (via === 'whatsapp') {
+        const waUrl = `whatsapp://send?text=${encodeURIComponent(teaserMsg)}`;
+        window.location.href = waUrl;
+        setTimeout(() => {
+          window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(teaserMsg)}`, '_blank');
+        }, 900);
+        showScratchLinkStatus('Opening WhatsApp with your scratch card link...');
+      } else if (via === 'native') {
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "You got a secret m'POSE Scratch Card!",
+              text: senderName
+                ? `${senderName} scratched a secret card and thought of YOU! Scratch it to see why:`
+                : "I scratched a secret card and thought of YOU! Scratch it to see why:",
+              url: shareUrl
+            });
+            return;
+          } catch (e) {}
+        }
+        await navigator.clipboard?.writeText(teaserMsg);
+        showScratchLinkStatus('Card link copied! Paste in any chat to send.');
+      } else {
+        await navigator.clipboard?.writeText(teaserMsg);
+        showScratchLinkStatus('✓ Secret scratch card link copied! Send it to your friend.');
+      }
+    }
+
+    const btnSendCardWa = document.getElementById('btn-send-card-wa');
+    if (btnSendCardWa) btnSendCardWa.addEventListener('click', () => sendStandaloneCard('whatsapp'));
+
+    const btnSendCardNative = document.getElementById('btn-send-card-native');
+    if (btnSendCardNative) btnSendCardNative.addEventListener('click', () => sendStandaloneCard('native'));
+
+    const btnCopyCardLink = document.getElementById('btn-copy-card-link');
+    if (btnCopyCardLink) btnCopyCardLink.addEventListener('click', () => sendStandaloneCard('copy'));
+
+    // Receiver Controls: Make own card or subtly browse portal
+    const btnReceiverMakeOwn = document.getElementById('btn-receiver-make-own');
+    if (btnReceiverMakeOwn) {
+      btnReceiverMakeOwn.addEventListener('click', () => {
+        // Clear ?sc= from URL bar cleanly
+        try { window.history.replaceState({}, '', '/'); } catch (e) {}
+        openScratchScreen('sender', null, 'portal');
+      });
+    }
+    const btnReceiverOpenPortal = document.getElementById('btn-receiver-open-portal');
+    if (btnReceiverOpenPortal) {
+      btnReceiverOpenPortal.addEventListener('click', () => {
+        try { window.history.replaceState({}, '', '/'); } catch (e) {}
+        setStep('portal');
+      });
+    }
+
+    // Preview Screen: Send Scratch Card Link to Friend (opens Standalone Sender with that card ready!)
     const btnShareFortune = document.getElementById('btn-share-fortune');
     if (btnShareFortune) {
       btnShareFortune.addEventListener('click', () => {
         if (scratchController && !scratchController.isRevealed()) {
           scratchController.reveal();
         }
-        updateCaptionPreviewWithFortune();
-        handleShare();
+        const quote = scratchController ? scratchController.getQuote() : revealedFortuneQuote;
+        openScratchScreen('sender', { quote }, 'preview');
       });
     }
 
@@ -1280,6 +1468,10 @@
         }
       });
     }
+
+    // Expose openers for init() when ?sc= or ?scratch= is in URL
+    window._openReceivedScratchCard = (payload) => openScratchScreen('receiver', payload, 'portal');
+    window._openSenderScratchCard = () => openScratchScreen('sender', null, 'portal');
 
     // Secret Admin Access via Brand Crest (Tap 5 times rapidly)
     let crestClicks = 0;
@@ -1316,16 +1508,31 @@
     // Set active frame state & theme
     setActiveFrame(activeCampaign);
 
-    // If URL contains a campaign/frame path (e.g. /q/classic-gold) or ?frame=, start at that frame's landing page
+    initEvents();
+
+    // Check URL routing:
+    // 1. ?sc=... -> Receiver-only Scratch Card mode (NO frames shown, ONLY the card!)
+    // 2. ?scratch=1 -> Standalone Scratch Card sender mode (no photo needed)
+    // 3. /q/... or ?frame=... -> Frame landing screen
+    // 4. Default -> Main Portal
     const path = window.location.pathname.toLowerCase();
     const query = new URLSearchParams(window.location.search);
-    if (path.startsWith('/q/') || query.has('frame') || query.has('q') || query.has('code') || query.has('campaign')) {
+
+    if (query.has('sc') && window.decodeScratchCardPayload) {
+      const payload = window.decodeScratchCardPayload(query.get('sc'));
+      if (payload && window._openReceivedScratchCard) {
+        window._openReceivedScratchCard(payload);
+        return;
+      }
+    }
+
+    if (query.has('scratch') && window._openSenderScratchCard) {
+      window._openSenderScratchCard();
+    } else if (path.startsWith('/q/') || query.has('frame') || query.has('q') || query.has('code') || query.has('campaign')) {
       setStep('landing');
     } else {
       setStep('portal');
     }
-
-    initEvents();
   }
 
   // Run on DOM ready
