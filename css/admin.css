@@ -1,0 +1,186 @@
+@font-face {
+  font-family: 'Godber';
+  src: url('../Font/Godber-Regular.ttf') format('truetype'),
+       url('/Font/Godber-Regular.ttf') format('truetype'),
+       url('Godber-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Admin + analytics surfaces - light counterpart of the visitor theme
+   Platinum ground, Dark Moss type, Persian Orange accent.
+   ========================================================================== */
+:root {
+  --font-brand: 'Godber', Georgia, serif;
+  --font-maple: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  --accent: #cf8852;
+  --accent-deep: #b3703c;
+  --accent-soft: #f2dfce;
+  --on-accent: #2a2114;
+
+  --heading-strong: var(--ink);
+  --tea-text-muted: var(--muted);
+  --tea-text-dim: var(--faint);
+  --lux-pearl-dim: var(--muted);
+  --lux-gold-champagne: var(--accent);
+  --nilgiri-gold: var(--accent);
+  --nilgiri-emerald: var(--pine);
+}
+
+.font-brand, .brand-name, .font-mpose {
+  font-family: var(--font-brand) !important;
+  letter-spacing: 0.02em;
+}
+
+.font-gillsans, .font-maple-pro, .font-maple {
+  font-family: var(--font-maple) !important;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink-soft);
+}
+
+.admin-container {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) 3rem;
+}
+
+.admin-container h1,
+.admin-container h2,
+.admin-container h3 {
+  color: var(--heading-strong);
+}
+
+.admin-container .btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.admin-container .btn-secondary:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.admin-container .badge-pill {
+  background: var(--accent-soft);
+  border-color: rgba(207, 136, 82, 0.4);
+  color: #7a5228;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin-top: 1.5rem;
+}
+
+.admin-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(1.1rem, 2.5vw, 1.5rem);
+  box-shadow: var(--shadow);
+}
+
+.admin-nav-tabs {
+  display: flex;
+  gap: 0.3rem;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.28rem;
+  margin-bottom: 1.25rem;
+}
+
+.admin-tab-btn {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 0.55rem 0.6rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.admin-tab-btn:hover {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.4);
+}
+.admin-tab-btn.active {
+  background: linear-gradient(180deg, #d48c54 0%, #be753d 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 2px 6px rgba(190, 117, 61, 0.35);
+}
+
+.admin-form-group { margin-bottom: 0.95rem; }
+
+.admin-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+}
+
+.admin-select,
+.admin-input {
+  width: 100%;
+  background: #fbfaf7;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  padding: 0.62rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.admin-select:focus,
+.admin-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(207, 136, 82, 0.22);
+}
+
+input[type="range"] { background: var(--paper-deep); }
+input[type="range"]::-webkit-slider-thumb { border-color: var(--surface); }
+input[type="range"]::-moz-range-thumb { border-color: var(--surface); }
+
+.preview-canvas-box {
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 1080 / 1350;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--paper-deep);
+  border: 1px solid var(--line-strong);
+  margin: 0 auto;
+}
+.preview-canvas-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 900px) {
+  .admin-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f1e8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin sign in | m'POSE powered by Maple Pro</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="shortcut icon" href="logo.ico" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(1rem, 4vw, 2.5rem);
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .login-aside {
+      position: relative;
+      padding: clamp(1.75rem, 4vw, 3rem);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(207, 136, 82, 0.28), transparent 60%),
+        linear-gradient(165deg, #4a4b33 0%, #3b3c24 100%);
+      color: #e8e7e3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    .login-aside .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(232, 231, 227, 0.7);
+    }
+    .login-aside .brand-mark img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 9px;
+      padding: 4px;
+    }
+    .login-aside h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 4vw, 2.7rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: #f4f3ef;
+    }
+    .login-aside h1 em { font-style: italic; color: #cf8852; }
+    .login-aside p {
+      font-size: 0.82rem;
+      color: rgba(232, 231, 227, 0.68);
+      max-width: 30ch;
+    }
+    .login-aside ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      color: rgba(232, 231, 227, 0.82);
+    }
+    .login-aside li { display: flex; gap: 0.5rem; align-items: baseline; }
+    .login-aside li span { color: #e0a271; }
+
+    .login-main {
+      padding: clamp(1.75rem, 4vw, 3rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-main .eyebrow { margin-bottom: 0.6rem; }
+    .login-main h2 {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+    .login-main .sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .field-group { margin-bottom: 1rem; }
+    .field-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      margin-bottom: 0.4rem;
+    }
+    .field-wrap { position: relative; }
+    .field-wrap .field-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .field-input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      padding: 0.78rem 0.9rem 0.78rem 2.4rem;
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .field-input::placeholder { color: var(--faint); }
+    .field-input:focus {
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 0.55rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      font-size: 0.95rem;
+      opacity: 0.5;
+      padding: 0.35rem;
+      line-height: 1;
+    }
+    .toggle-pw:hover { opacity: 0.9; }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+      background: #fdeceb;
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.78rem;
+      color: #a51d1d;
+      margin-bottom: 1rem;
+    }
+    .error-banner.visible { display: flex; }
+
+    #btn-login {
+      width: 100%;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .spinner {
+      display: none;
+      width: 1rem;
+      height: 1rem;
+      border: 2px solid rgba(255, 253, 248, 0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    #btn-login.loading .btn-label { display: none; }
+    #btn-login.loading .spinner { display: block; }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 1.35rem;
+      font-size: 0.66rem;
+      color: var(--faint);
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 760px) {
+      .login-shell { grid-template-columns: 1fr; }
+      .login-aside { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-shell">
+    <aside class="login-aside">
+      <div class="brand-mark" style="flex-direction: column; align-items: flex-start; gap: 0.45rem;">
+        <img src="mpose-logo.png" alt="m'POSE" style="height: 44px; width: auto; background: #fff; border-radius: 8px; padding: 3px;" />
+        <span style="font-size: 0.72rem; color: rgba(232, 231, 227, 0.75); letter-spacing: 0.05em; text-transform: none;">
+          powered by <strong class="font-maple-pro" style="color: #cf8852; font-weight: 700; text-transform: uppercase;">Maple Pro</strong>
+        </span>
+      </div>
+
+      <div>
+        <h1>
+          <span class="font-mpose" style="font-size: 2.1rem; display: block; margin-bottom: 0.2rem; letter-spacing: 0.04em;">m'POSE</span>
+          <span class="font-maple-pro" style="display: block; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: #cf8852; margin-bottom: 0.85rem; font-weight: 700;">POWERED BY MAPLE PRO</span>
+          The studio<br /><em>behind the frame.</em>
+        </h1>
+        <p style="margin-top: 1rem;">
+          Manage frames, generate QR codes and follow how visitors move through the experience.
+        </p>
+      </div>
+
+      <ul>
+        <li><span>✦</span> Template geometry &amp; live preview</li>
+        <li><span>✦</span> Print-ready QR codes</li>
+        <li><span>✦</span> Visit, capture and share analytics</li>
+      </ul>
+    </aside>
+
+    <div class="login-main">
+      <p class="eyebrow"><span class="dot" style="display: inline-block; margin-right: 0.35rem;"></span> Restricted access</p>
+      <h2>Sign in</h2>
+      <p class="sub">Admin credentials are required to continue.</p>
+
+      <div id="error-banner" class="error-banner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex-shrink: 0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="error-text">Invalid username or password.</span>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="input-username">Username</label>
+          <div class="field-wrap">
+            <span class="field-icon" aria-hidden="true" style="display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input type="text" id="input-username" class="field-input" placeholder="Enter username"
+                   autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-password">Password</label>
+          <div class="field-wrap">
+            <span class="field-icon" aria-hidden="true" style="display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="input-password" class="field-input" placeholder="Enter password"
+                   autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" id="toggle-pw-btn" aria-label="Show or hide password" style="display: flex; align-items: center; justify-content: center;">
+              <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-login" class="btn-gold btn-block">
+          <span class="spinner"></span>
+          <span class="btn-label" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+            <span>Sign in</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 15px; height: 15px;"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </button>
+      </form>
+
+      <p class="login-footer">m'POSE · powered by <span class="font-maple-pro">Maple Pro</span> · Authorised administrators only.</p>
+    </div>
+  </div>
+
+  <script>
+    // Destination after login (defaults to the admin studio)
+    const params = new URLSearchParams(window.location.search);
+    const redirectTo = params.get('next') || '/admin';
+
+    // Already logged in? Skip the form (the server session is the source of truth)
+    fetch('/api/session', { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(d => { if (d && d.authenticated) window.location.replace(redirectTo); })
+      .catch(() => {});
+
+    const pwInput   = document.getElementById('input-password');
+    const toggleBtn = document.getElementById('toggle-pw-btn');
+    toggleBtn.addEventListener('click', () => {
+      const show = pwInput.type === 'password';
+      pwInput.type = show ? 'text' : 'password';
+      toggleBtn.innerHTML = show
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    });
+
+    document.getElementById('input-username').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); pwInput.focus(); }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn         = document.getElementById('btn-login');
+      const errorBanner = document.getElementById('error-banner');
+      const errorText   = document.getElementById('error-text');
+      const username    = document.getElementById('input-username').value.trim();
+      const password    = document.getElementById('input-password').value;
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+      errorBanner.classList.remove('visible');
+
+      let serverRedirect = redirectTo;
+      let serverError = '';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ username, password, next: redirectTo })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === 'ok') {
+          serverRedirect = data.redirect || redirectTo;
+        } else {
+          serverError = data.message || 'Invalid username or password. Please try again.';
+        }
+      } catch (err) {
+        serverError = 'Could not reach the server. Please check your connection and try again.';
+      }
+
+      if (!serverError) {
+        btn.classList.remove('loading');
+        btn.innerHTML = '<span class="btn-label">✓ Redirecting…</span>';
+        await new Promise(r => setTimeout(r, 450));
+        window.location.replace(serverRedirect);
+      } else {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        btn.innerHTML = '<span class="btn-label">Sign in</span>';
+        errorText.textContent = serverError;
+        errorBanner.classList.add('visible');
+        pwInput.value = '';
+        pwInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>

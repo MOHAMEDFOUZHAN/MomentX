@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f1e8" />
+  <title>m'POSE · powered by Maple Pro | Homewood Tea</title>
+  <meta name="description" content="m'POSE powered by Maple Pro — Frame your visit to Homewood Tea in the Nilgiris. Twelve handcrafted 1080×1350 souvenir frames, ready to share." />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="shortcut icon" href="logo.ico" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <div id="flash-overlay" class="flash-overlay"></div>
+  <input type="file" id="file-input" accept="image/*" capture="user" style="display: none;" />
+
+  <!-- ============================== PORTAL ============================== -->
+  <main id="screen-portal" class="screen screen--portal active">
+    <div class="shell">
+
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="m'POSE powered by Maple Pro">
+          <img src="mpose-logo.png" alt="m'POSE" class="brand-badge-img" />
+          <span class="brand-text">
+            <span class="powered-by-tag">powered by <strong class="maple-pro-brand font-maple-pro">Maple Pro</strong></span>
+            <small>Homewood Tea · Nilgiris</small>
+          </span>
+        </a>
+        <button id="btn-open-mobile-qr" class="btn btn-gold btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3" ry="3"/><circle cx="12" cy="18" r="0.75" fill="currentColor"/></svg>
+          <span>Open on phone</span>
+        </button>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow"><span class="dot"></span> Nine frames · 1080 × 1350</p>
+        <h1 class="display">Your moment,<br /><em>framed.</em></h1>
+        <p class="lede">
+          Pick a handcrafted souvenir frame, take a photo with your phone, and take home
+          a print-ready portrait from the Nilgiris.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#frames">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>Choose a frame</span>
+          </a>
+          <button id="btn-open-scratch-portal" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <span>Scratch &amp; send friend card</span>
+          </button>
+          <button id="btn-banner-scan-qr" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Scan QR on phone</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="frames">
+        <div class="section-head">
+          <h2>The collection</h2>
+          <p>Tap a frame to start</p>
+        </div>
+        <div id="portal-frame-filters" class="frame-filters" role="group" aria-label="Filter frames by style">
+          <!-- Rendered by js/app.js -->
+        </div>
+        <div id="portal-frames-grid" class="frames-grid">
+          <!-- Rendered by js/app.js -->
+        </div>
+      </section>
+
+      <footer class="specs">
+        <div>
+          <strong>Handcrafted frames</strong>
+          <span>Botanical, heritage and modern</span>
+        </div>
+        <div>
+          <strong>1080 × 1350</strong>
+          <span>Instagram portrait, print ready</span>
+        </div>
+        <div>
+          <strong>Works on any phone</strong>
+          <span>Camera, gallery or demo portrait</span>
+        </div>
+      </footer>
+      <p class="site-foot">m'POSE · powered by <strong class="font-maple-pro">Maple Pro</strong> · Homewood Tea, Nilgiris</p>
+    </div>
+  </main>
+
+  <!-- ============================== LANDING ============================= -->
+  <main id="screen-landing" class="screen screen--landing">
+    <div class="phone-shell">
+
+      <header class="landing-head">
+        <button id="btn-back-to-portal" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>All frames</span>
+        </button>
+        <span id="brand-client-name" class="chip">Homewood Tea</span>
+        <button id="btn-landing-phone-qr" class="btn btn-ghost btn-sm" aria-label="Open this frame on your phone">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>QR</span>
+        </button>
+      </header>
+
+      <div class="landing-titles">
+        <p id="brand-subtitle-badge" class="eyebrow">✦ Heritage collection ✦</p>
+        <h2 id="brand-campaign-title" class="display display--md">A moment from the Nilgiris</h2>
+        <p id="brand-tagline" class="lede lede--sm">Where nature feels like home.</p>
+      </div>
+
+      <div class="rail-head">
+        <span class="label">Choose frame</span>
+        <span id="landing-frame-counter" class="counter">Frame 1 of 9</span>
+      </div>
+      <div id="landing-frame-carousel" class="landing-frame-picker">
+        <!-- Rendered by js/app.js -->
+      </div>
+
+      <div class="teaser">
+        <div id="landing-teaser-window" class="teaser__window">
+          <span class="teaser-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <strong>Tap to frame yourself</strong>
+          <span>Use your camera or pick a photo from your gallery</span>
+        </div>
+        <img id="landing-teaser-frame-img" src="frames/frame_rose-garden.png" class="teaser__frame" alt="" />
+      </div>
+
+      <div class="actions">
+        <button id="btn-start-camera" class="btn btn-gold btn-lg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Take a photo</span>
+        </button>
+        <button data-action="upload-photo" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>Choose from gallery</span>
+        </button>
+        <button data-action="sample-portrait" class="link-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Try a demo portrait</span>
+        </button>
+        <button id="btn-open-scratch-landing" class="btn btn-ghost btn-sm" style="margin-top: 0.25rem;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+          <span>Play Friend Scratch Card (No photo needed)</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ============================== CAMERA ============================== -->
+  <main id="screen-camera" class="screen screen--camera">
+    <video id="camera-video" playsinline autoplay muted></video>
+    <img id="camera-frame-overlay-img" class="camera-frame-overlay" src="frames/frame_rose-garden.png" alt="" />
+
+    <div class="cam-top">
+      <button id="btn-close-camera" class="btn-icon btn-icon--light" aria-label="Close camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <span id="camera-client-label" class="chip chip--dark">Homewood Tea</span>
+      <button data-action="sample-portrait" class="btn-icon btn-icon--light" aria-label="Use a demo portrait" title="Demo portrait">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+    </div>
+
+    <div class="framing-guide">
+      <span class="hint">Centre your face in the frame</span>
+      <span class="corner-tick tick-tl"></span>
+      <span class="corner-tick tick-tr"></span>
+      <span class="corner-tick tick-bl"></span>
+      <span class="corner-tick tick-br"></span>
+    </div>
+
+    <div id="camera-error-banner" class="cam-error">
+      <h3>Camera unavailable</h3>
+      <p id="camera-error-text">
+        Tap below to capture with your phone's camera, or pick an existing photo.
+      </p>
+      <button data-action="upload-photo" class="btn btn-gold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Take or upload a photo</span>
+      </button>
+      <button data-action="sample-portrait" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Use a demo portrait</span>
+      </button>
+    </div>
+
+    <div class="cam-bottom">
+      <button data-action="upload-photo" class="btn-icon btn-icon--light" aria-label="Choose from gallery" title="Photo gallery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      </button>
+      <button id="btn-shutter" class="shutter" aria-label="Take photo"><span></span></button>
+      <button id="btn-flip-camera" class="btn-icon btn-icon--light" aria-label="Flip camera" title="Flip camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- ============================== ADJUST ============================== -->
+  <main id="screen-adjust" class="screen screen--adjust">
+    <div class="phone-shell">
+
+      <header class="screen-head">
+        <h2 class="display display--md">Adjust</h2>
+        <p class="lede lede--xs">Drag to reposition · slide to zoom</p>
+      </header>
+
+      <div class="stage-wrap">
+        <div id="adjuster-frame-wrapper" class="stage-frame">
+          <div id="adjuster-stage" class="stage">
+            <img id="adjuster-img" alt="Your photo, awaiting adjustment" />
+            <div id="adjuster-sticker-layer" class="sticker-layer"></div>
+          </div>
+          <img id="adjuster-frame-overlay-img" src="frames/frame_rose-garden.png" class="stage-overlay" alt="" />
+        </div>
+      </div>
+
+      <div class="rail-head">
+        <span class="label">Switch frame</span>
+        <span id="adjust-frame-label" class="counter">Rose Garden Blush</span>
+      </div>
+      <div id="adjust-frame-bar" class="adjuster-frame-bar">
+        <!-- Rendered by js/app.js -->
+      </div>
+
+      <!-- Studio Editor Panel with Tabs -->
+      <div class="panel studio-panel">
+        <div class="studio-tabs" role="tablist">
+          <button type="button" class="studio-tab active" data-studio-tab="move" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span>Move &amp; BG</span>
+          </button>
+          <button type="button" class="studio-tab" data-studio-tab="filters" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20V2z"/></svg>
+            <span>Filters</span>
+          </button>
+          <button type="button" class="studio-tab" data-studio-tab="props" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            <span>Props</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Move, Zoom & AI Background Removal -->
+        <div class="studio-tab-pane active" data-studio-pane="move">
+          <div class="panel__row">
+            <span class="label">Zoom</span>
+            <span id="zoom-val-text" class="value">1.0x</span>
+          </div>
+          <input type="range" id="zoom-slider" min="0.7" max="2.5" step="0.05" value="1.0" />
+          <div class="panel__row panel__row--buttons">
+            <button id="btn-mirror-photo" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span>Mirror</span>
+            </button>
+            <button id="btn-toggle-bg" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+              <span id="btn-toggle-bg-label">Remove BG</span>
+            </button>
+            <button id="btn-retake-photo" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Retake</span>
+            </button>
+          </div>
+          <div id="bg-backdrop-picker" class="backdrop-picker" style="display: none;">
+            <span class="label" style="font-size: 0.68rem;">Backdrop:</span>
+            <div id="backdrop-swatch-list" class="backdrop-swatches"></div>
+          </div>
+          <div id="bg-status-hint" class="bg-status-hint" style="display: none;"></div>
+        </div>
+
+        <!-- Tab 2: Photo Filters & Color Effects -->
+        <div class="studio-tab-pane" data-studio-pane="filters">
+          <div id="filter-swatch-list" class="filter-strip">
+            <!-- Rendered by js/app.js -->
+          </div>
+        </div>
+
+        <!-- Tab 3: Interactive Props & Stickers -->
+        <div class="studio-tab-pane" data-studio-pane="props">
+          <div id="prop-picker-list" class="prop-strip">
+            <!-- Rendered by js/app.js -->
+          </div>
+          <div id="sticker-controls" class="sticker-controls" style="display: none;">
+            <span class="label" style="font-size: 0.68rem;">Selected prop</span>
+            <div class="sticker-ctrl-btns">
+              <button type="button" id="btn-sticker-smaller" class="btn btn-secondary btn-sm" title="Smaller">−</button>
+              <button type="button" id="btn-sticker-bigger" class="btn btn-secondary btn-sm" title="Bigger">+</button>
+              <button type="button" id="btn-sticker-rotate" class="btn btn-secondary btn-sm" title="Rotate">↻</button>
+              <button type="button" id="btn-sticker-delete" class="btn btn-secondary btn-sm" style="color: #a33b32;" title="Remove prop">Remove</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-confirm-adjust" class="btn btn-gold btn-lg btn-block">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Use this photo</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ============================ COMPOSITING =========================== -->
+  <main id="screen-compositing" class="screen screen--compositing">
+    <div class="loader" aria-hidden="true"></div>
+    <h3 class="display display--md">Compositing your portrait</h3>
+    <p class="lede lede--sm" style="text-align: center; margin-top: 0.5rem;">
+      Applying the frame and exporting a 1080 × 1350 image.
+    </p>
+    <span class="tagline"><span class="pulse-dot"></span> High-resolution export</span>
+  </main>
+
+  <!-- ============================== PREVIEW ============================= -->
+  <main id="screen-preview" class="screen screen--preview">
+    <div class="phone-shell">
+
+      <header class="screen-head">
+        <div class="preview-badge">
+          <span class="badge-pill"><span class="dot"></span> 1080 × 1350 ready</span>
+        </div>
+        <h2 id="preview-title" class="display display--md">Your branded moment</h2>
+      </header>
+
+      <div class="composite">
+        <img id="final-composite-img" alt="Your framed photo" />
+      </div>
+
+      <!-- Interactive Golden Friend Scratch Card -->
+      <section id="scratch-card-section" class="scratch-section" aria-label="Friend Tag Scratch Card">
+        <div class="rail-head" style="margin-bottom: 0.4rem;">
+          <span class="label">Friend Tag Scratch Card</span>
+          <span class="counter" id="scratch-status-badge">Scratch to reveal</span>
+        </div>
+        <div id="scratch-card-box" class="scratch-card">
+          <div class="scratch-card__underlay">
+            <span class="scratch-card__tag">Send This Card To A Friend</span>
+            <p id="scratch-quote-text" class="scratch-card__quote"></p>
+          </div>
+          <canvas id="scratch-card-canvas" class="scratch-card__foil"></canvas>
+        </div>
+        <div class="scratch-actions">
+          <button type="button" id="btn-share-fortune" class="btn btn-secondary btn-sm" style="flex: 1;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+            <span>Send Card Link to Friend</span>
+          </button>
+          <button type="button" id="btn-new-scratch" class="btn btn-ghost btn-sm" title="Get another friend card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+      </section>
+
+      <div>
+        <div class="rail-head" style="margin-bottom: 0.35rem;">
+          <span class="label">Try another frame</span>
+          <span class="counter">Instant re-frame</span>
+        </div>
+        <div id="preview-frame-strip" class="preview-frame-strip">
+          <!-- Rendered by js/app.js -->
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btn-download-hd" class="btn btn-gold btn-lg">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download HD photo</span>
+        </button>
+        <div class="panel__row panel__row--buttons" style="margin-top: 0;">
+          <button id="btn-share" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share / post</span>
+          </button>
+          <button id="btn-take-another" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Take another</span>
+          </button>
+        </div>
+        <a id="cta-brand-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+          <span id="cta-brand-text">Explore Homewood Tea</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width: 14px; height: 14px;"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ======================= STANDALONE / RECEIVER SCRATCH CARD ======================= -->
+  <main id="screen-scratch" class="screen screen--scratch">
+    <div class="phone-shell">
+
+      <header class="landing-head" id="scratch-top-bar">
+        <button id="btn-scratch-back" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Back</span>
+        </button>
+        <span class="chip">m'POSE · Card</span>
+        <span style="width: 60px;"></span>
+      </header>
+
+      <div class="scratch-hero">
+        <p id="standalone-scratch-eyebrow" class="eyebrow"><span class="dot"></span> Secret Friend Card</p>
+        <h2 id="standalone-scratch-title" class="display display--md">Scratch &amp; send to a friend</h2>
+        <p id="standalone-scratch-sub" class="lede lede--sm">
+          Rub the golden foil below to reveal your card, then send this exact scratch card to the friend it fits!
+        </p>
+      </div>
+
+      <div id="standalone-scratch-box" class="scratch-card scratch-card--tall">
+        <div class="scratch-card__underlay">
+          <span id="standalone-scratch-tag" class="scratch-card__tag">Your Secret Card</span>
+          <p id="standalone-scratch-quote" class="scratch-card__quote scratch-card__quote--lg"></p>
+        </div>
+        <canvas id="standalone-scratch-canvas" class="scratch-card__foil"></canvas>
+      </div>
+
+      <!-- Sender Controls (shown when creating/sending a card) -->
+      <div id="scratch-sender-controls" class="scratch-controls-box">
+        <div class="scratch-name-wrap">
+          <label for="scratch-sender-name" class="label" style="font-size: 0.72rem;">Your name (optional, shown to your friend)</label>
+          <input type="text" id="scratch-sender-name" class="scratch-name-input" placeholder="e.g. Arun" maxlength="28" />
+        </div>
+
+        <div class="actions" style="margin-top: 0.75rem;">
+          <button type="button" id="btn-send-card-wa" class="btn btn-gold btn-lg">
+            <svg viewBox="0 0 24 24" fill="currentColor" style="width: 18px; height: 18px;"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2Z"/></svg>
+            <span>Send Scratch Card on WhatsApp</span>
+          </button>
+          <div class="panel__row panel__row--buttons" style="margin-top: 0;">
+            <button type="button" id="btn-send-card-native" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>Share link</span>
+            </button>
+            <button type="button" id="btn-copy-card-link" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy link</span>
+            </button>
+          </div>
+          <button type="button" id="btn-standalone-new-card" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Try another card</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Receiver Controls (shown ONLY when friend opens ?sc=... link) -->
+      <div id="scratch-receiver-controls" class="scratch-controls-box" style="display: none;">
+        <p id="receiver-reveal-hint" class="lede lede--xs" style="text-align: center; margin-bottom: 0.75rem;">
+          Scratch the golden foil above to reveal why your friend thought of you!
+        </p>
+        <div class="actions">
+          <button type="button" id="btn-receiver-make-own" class="btn btn-gold btn-lg" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+            <span>Scratch &amp; send one to your friend</span>
+          </button>
+          <button type="button" id="btn-receiver-open-portal" class="link-btn" style="margin-top: 0.35rem;">
+            Explore m'POSE Tea Photo Frames →
+          </button>
+        </div>
+      </div>
+
+      <p id="scratch-link-status" class="bg-status-hint" style="display: none;"></p>
+
+    </div>
+  </main>
+
+  <!-- ============================= SHARE MODAL ========================== -->
+  <div id="share-modal" class="modal-backdrop">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+      <div class="modal-head">
+        <div>
+          <h3 id="share-modal-title">Share your moment</h3>
+          <p>Save the photo, then post it anywhere.</p>
+        </div>
+        <button data-close-modal class="btn-icon" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="share-status-pill" role="status" aria-live="polite">Opening app…</div>
+
+      <button id="btn-trigger-system-share" class="btn btn-gold btn-block" style="margin-bottom: 0.75rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span>Open phone share menu</span>
+      </button>
+
+      <div class="share-apps-grid">
+        <button type="button" id="share-btn-whatsapp" class="share-app-item">
+          <span class="share-app-icon" style="background: #25D366;">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.16 12.04 20.16C10.55 20.16 9.1 19.76 7.84 19.01L7.54 18.83L4.43 19.65L5.26 16.61L5.06 16.3C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.23 6.94C9.06 6.94 8.78 7.01 8.55 7.26C8.31 7.52 7.64 8.14 7.64 9.42C7.64 10.7 8.57 11.93 8.7 12.11C8.83 12.28 10.53 14.91 13.13 16.03C15.29 16.96 15.73 16.78 16.2 16.74C16.67 16.7 17.72 16.12 17.94 15.5C18.16 14.88 18.16 14.35 18.09 14.24C18.02 14.13 17.85 14.07 17.59 13.94C17.33 13.81 16.08 13.19 15.85 13.1C15.62 13.01 15.45 12.97 15.28 13.23C15.11 13.49 14.62 14.07 14.47 14.24C14.32 14.41 14.17 14.43 13.91 14.3C13.65 14.17 12.82 13.9 11.83 13.02C11.06 12.33 10.54 11.48 10.39 11.22C10.24 10.96 10.37 10.82 10.5 10.69C10.62 10.57 10.76 10.39 10.9 10.23C11.04 10.07 11.08 9.95 11.17 9.77C11.26 9.6 11.21 9.44 11.15 9.32C11.09 9.2 10.59 7.97 10.38 7.47C10.18 6.98 9.97 7.05 9.81 7.04C9.66 7.04 9.49 6.94 9.23 6.94Z"/></svg>
+          </span>
+          <span class="share-app-label">WhatsApp</span>
+          <span class="share-app-sub">Chat &amp; status</span>
+        </button>
+        <button type="button" id="share-btn-instagram" class="share-app-item">
+          <span class="share-app-icon" style="background: linear-gradient(45deg, #f09433 0%, #dc2743 50%, #bc1888 100%);">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </span>
+          <span class="share-app-label">Instagram</span>
+          <span class="share-app-sub">Story &amp; feed</span>
+        </button>
+        <button type="button" id="share-btn-telegram" class="share-app-item">
+          <span class="share-app-icon" style="background: #0088cc;">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+          </span>
+          <span class="share-app-label">Telegram</span>
+          <span class="share-app-sub">Send message</span>
+        </button>
+        <button type="button" id="share-btn-sms" class="share-app-item">
+          <span class="share-app-icon" style="background: #34C759;">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg>
+          </span>
+          <span class="share-app-label">Messages</span>
+          <span class="share-app-sub">iMessage / SMS</span>
+        </button>
+        <button type="button" id="share-btn-twitter" class="share-app-item">
+          <span class="share-app-icon" style="background: #111;">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </span>
+          <span class="share-app-label">X</span>
+          <span class="share-app-sub">Post</span>
+        </button>
+        <button type="button" id="share-btn-facebook" class="share-app-item">
+          <span class="share-app-icon" style="background: #1877F2;">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </span>
+          <span class="share-app-label">Facebook</span>
+          <span class="share-app-sub">Feed post</span>
+        </button>
+      </div>
+
+      <div class="caption-box">
+        <div class="caption-box__head">
+          <span>Caption</span>
+          <button id="btn-copy-caption" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+        <p id="caption-text-preview"></p>
+      </div>
+
+      <button id="btn-modal-download-hd" class="btn btn-secondary btn-block" style="margin-top: 0.75rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Save photo to device</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================== QR MODAL ============================ -->
+  <div id="qr-modal" class="modal-backdrop">
+    <div class="modal-box modal-box--qr" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+      <div class="modal-head" style="margin-bottom: 0.5rem;">
+        <h3 id="qr-modal-title">Scan with your phone</h3>
+        <button data-close-modal class="btn-icon" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p id="qr-modal-sub" class="lede lede--xs">
+        Point your phone camera at the code to open this experience on your device.
+      </p>
+
+      <div style="display: flex; justify-content: center; margin: 1.1rem 0;">
+        <div id="qr-code-display"></div>
+      </div>
+
+      <p class="qr-link">
+        Or open:<br />
+        <a id="qr-direct-link" href="#" target="_blank"></a>
+      </p>
+
+      <button id="btn-copy-qr-link" class="btn btn-gold btn-block">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>Copy link</span>
+      </button>
+      <p class="qr-hint">Your phone must be on the same Wi-Fi network as this computer.</p>
+    </div>
+  </div>
+
+  <script src="js/qrcode.min.js"></script>
+  <script src="js/campaigns.js"></script>
+  <script src="js/filters-props.js"></script>
+  <script src="js/bg-remover.js"></script>
+  <script src="js/scratch-card.js"></script>
+  <script src="js/canvas-composer.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
